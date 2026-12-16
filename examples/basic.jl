@@ -42,7 +42,7 @@ Dashboard()
 # ╔═╡ d03e5fdb-d244-4c8c-954c-a85a22bceed0
 # ╠═╡ [dashboard]
 # ╠═╡ w = 1
-# ╠═╡ y = 21
+# ╠═╡ y = 2
 # ╠═╡ code = true
 # ╠═╡ x = 4
 n^2

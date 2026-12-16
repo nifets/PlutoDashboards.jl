@@ -13,17 +13,20 @@ const dashboard_css = source("src", "javascript", "dashboard.css")
 
 struct Dashboard
     view::Symbol
+    loading_overlay::Any
     gridstack::Dict{Symbol, Any}
 end
 
-Dashboard(; view = :notebook, options...) = Dashboard(view, Dict{Symbol, Any}(:column => 12, :cellHeight => 25, :margin => 4, options...))
+Dashboard(; view = :notebook, loading_overlay = nothing, options...) =
+    Dashboard(view, loading_overlay, Dict{Symbol, Any}(:column => 12, :cellHeight => 25, :margin => 4, :float => true, options...))
 
 Base.show(io::IO, mime::MIME"text/html", dashboard::Dashboard) = show(io, mime, @htl("""
     $(HTML("<style>" * gridstack_css * dashboard_css * "</style>"))
+    $(isnothing(dashboard.loading_overlay) ? nothing : @htl("<div class='dash-loading-overlay' hidden>$(dashboard.loading_overlay)</div>"))
     <script>
     $(JavaScript(gridstack_js))
     $(JavaScript(dashboard_js))
-    mount({ currentScript, invalidation, 
+    mount({ currentScript, invalidation,
         getCellMetadataExperimental,
         setCellMetadataExperimental,
         deleteCellMetadataExperimental},

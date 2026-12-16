@@ -1,4 +1,4 @@
-function mount({ invalidation, getCellMetadataExperimental, setCellMetadataExperimental, deleteCellMetadataExperimental }, config, view) {
+function mount({ currentScript, invalidation, getCellMetadataExperimental, setCellMetadataExperimental, deleteCellMetadataExperimental }, config, view) {
   const plutoCellWidth = 700
 
   const body = document.body.classList
@@ -42,7 +42,7 @@ function mount({ invalidation, getCellMetadataExperimental, setCellMetadataExper
   cells().forEach(keepForeignClasses)
   body.add("dash-active")
 
-  const grid = GridStack.init({ float: true, animate: false, ...config, staticGrid: true, acceptWidgets: false, resizable: { handles: "e" } }, notebook)
+  const grid = GridStack.init({ animate: false, ...config, staticGrid: true, acceptWidgets: false, resizable: { handles: "e" } }, notebook)
   grid._sortDom = () => grid
   const gridstackRemoveWidget = grid.removeWidget.bind(grid)
   grid.removeWidget = (elements, _removeDom, triggerEvent) => gridstackRemoveWidget(elements, false, triggerEvent)
@@ -187,7 +187,19 @@ function mount({ invalidation, getCellMetadataExperimental, setCellMetadataExper
     showTileControls(editing() ? tileOf(event.target) : null)
   }
 
+  const loadingOverlay = currentScript.parentElement.querySelector(":scope > .dash-loading-overlay")
+  const busy = () => !!document.querySelector("pluto-cell.running, pluto-cell.queued")
+  const hideLoadingOverlay = () => { loadingWatcher.disconnect(); loadingOverlay?.remove() }
+  const loadingWatcher = new MutationObserver(() => busy() || hideLoadingOverlay())
+  const showLoadingOverlay = () => {
+    if (!loadingOverlay || notebook.dashboardLoaded || view === "notebook" || !busy()) return loadingOverlay?.remove()
+    document.body.append(loadingOverlay)
+    loadingOverlay.hidden = false
+    loadingWatcher.observe(notebook, { subtree: true, attributes: true, attributeFilter: ["class"] })
+  }
+
   const setMode = (mode) => {
+    if (mode === "notebook") hideLoadingOverlay()
     body.toggle("dash-notebook", mode === "notebook")
     body.toggle("dash-edit", mode === "edit")
     body.toggle("dash-adding", mode === "edit")
@@ -215,6 +227,8 @@ function mount({ invalidation, getCellMetadataExperimental, setCellMetadataExper
     ["mouseover", trackHoveredTile],
   ]
   listeners.forEach(([type, listener, options]) => window.addEventListener(type, listener, options))
+  showLoadingOverlay()
+  notebook.dashboardLoaded = true
   setMode(view === "notebook" ? "notebook" : "view")
 
   const teardown = () => {
@@ -222,6 +236,7 @@ function mount({ invalidation, getCellMetadataExperimental, setCellMetadataExper
     listeners.forEach(([type, listener, options]) => window.removeEventListener(type, listener, options))
     ;[...ownElements, dashboardButton].forEach(element => element.remove())
     followHeight.disconnect()
+    hideLoadingOverlay()
     grid.destroy(false)
     cells().forEach(cell => {
       releaseForeignClasses(cell)

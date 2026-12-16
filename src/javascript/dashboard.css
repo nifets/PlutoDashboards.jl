@@ -113,3 +113,10 @@ pluto-notebook > pluto-cell.dash-picked { opacity: .4; }
   outline: 2px dashed var(--dash-edit-outline-color);
   background: var(--dash-ghost-bg-color);
 }
+
+.dash-loading-overlay {
+  position: fixed; inset: 0; z-index: 100001;
+  display: grid; place-items: center;
+  background: var(--main-bg-color);
+}
+.dash-loading-overlay[hidden] { display: none; }
