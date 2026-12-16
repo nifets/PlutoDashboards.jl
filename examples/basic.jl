@@ -33,18 +33,18 @@ Dashboard()
 
 # ╔═╡ fcb3559c-5611-4f75-8955-3a2671354447
 # ╠═╡ [dashboard]
-# ╠═╡ w = 2
+# ╠═╡ w = 4
 # ╠═╡ y = 13
 # ╠═╡ code = false
-# ╠═╡ x = 3
+# ╠═╡ x = 6
 @bindname n Slider(1:10, show_value=true)
 
 # ╔═╡ d03e5fdb-d244-4c8c-954c-a85a22bceed0
 # ╠═╡ [dashboard]
-# ╠═╡ w = 1
+# ╠═╡ w = 2
 # ╠═╡ y = 2
 # ╠═╡ code = true
-# ╠═╡ x = 4
+# ╠═╡ x = 8
 n^2
 
 # ╔═╡ Cell order:

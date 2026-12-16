@@ -71,6 +71,16 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
   const save = (nodes) => editing() && nodes.forEach(({ el, x, y, w }) =>
     setCellMetadataExperimental("dashboard", { x, y, w, code: el.classList.contains("plutodashboards-code") }, { cell_id: el.id }))
   grid.on("change added", (_, nodes) => save(nodes))
+  const cellWatcher = new MutationObserver(records => {
+    const changed = (key) => records.flatMap(record => [...record[key]]).filter(node => node.localName === "pluto-cell")
+    changed("addedNodes").filter(cell => cell.setAttribute === nativeSetAttribute).forEach(keepForeignClasses)
+    changed("removedNodes").filter(cell => !cell.isConnected && cell.gridstackNode).forEach(cell => {
+      followHeight.unobserve(cell)
+      gridstackRemoveWidget(cell, false, false)
+    })
+    if (adding()) requestAnimationFrame(layoutSidebar)
+  })
+  cellWatcher.observe(notebook, { childList: true })
   grid.on("dragstart resizestart", () => body.add("plutodashboards-dragging"))
   grid.on("dragstop resizestop", () => body.remove("plutodashboards-dragging"))
   grid.on("removed", (_, nodes) => nodes.forEach(({ el }) => {
@@ -233,6 +243,7 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
     listeners.forEach(([type, listener, options]) => window.removeEventListener(type, listener, options))
     ;[...ownElements, dashboardButton].forEach(element => element.remove())
     followHeight.disconnect()
+    cellWatcher.disconnect()
     hideLoadingOverlay()
     grid.destroy(false)
     cells().forEach(cell => {
