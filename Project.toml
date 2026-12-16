@@ -1,0 +1,11 @@
+name = "PlutoDashboards"
+uuid = "b5a14dcd-ae21-4d49-afe3-3e3884d7a4da"
+version = "0.1.0"
+authors = ["nifets <stefanmanol@gmail.com>"]
+
+[deps]
+HypertextLiteral = "ac1192a8-f4b3-4bfe-ba22-af5b92cd3ab2"
+
+[compat]
+HypertextLiteral = "1.0.0"
+julia = "1.10"
