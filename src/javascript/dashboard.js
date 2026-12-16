@@ -5,12 +5,12 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
   const notebook = document.querySelector("pluto-notebook")
   const cells = () => [...notebook.querySelectorAll(":scope > pluto-cell")]
   const tileOf = (target) => target.closest?.("pluto-notebook > pluto-cell[gs-x]") ?? null
-  const previewOf = (target) => target.closest?.("pluto-notebook > pluto-cell.dash-preview") ?? null
-  const editing = () => body.contains("dash-edit")
-  const adding = () => editing() && body.contains("dash-adding")
+  const previewOf = (target) => target.closest?.("pluto-notebook > pluto-cell.plutodashboards-preview") ?? null
+  const editing = () => body.contains("plutodashboards-edit")
+  const adding = () => editing() && body.contains("plutodashboards-adding")
 
-  const foreignClass = (name) => /^(grid-stack|ui-|gs-|size-to-content|dash-)/.test(name)
-  const gridstackClass = (name) => foreignClass(name) && !name.startsWith("dash-")
+  const foreignClass = (name) => /^(grid-stack|ui-|gs-|size-to-content|plutodashboards-)/.test(name)
+  const gridstackClass = (name) => foreignClass(name) && !name.startsWith("plutodashboards-")
   const removeClasses = (element, predicate) => element.classList.remove(...[...element.classList].filter(predicate))
 
   const nativeSetAttribute = Element.prototype.setAttribute
@@ -40,7 +40,7 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
 
   notebook.dashboardTeardown?.()
   cells().forEach(keepForeignClasses)
-  body.add("dash-active")
+  body.add("plutodashboards-active")
 
   const grid = GridStack.init({ animate: false, ...config, staticGrid: true, acceptWidgets: false, resizable: { handles: "e" } }, notebook)
   grid._sortDom = () => grid
@@ -63,16 +63,16 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
   cells().forEach(cell => {
     const saved = metadata(cell)
     if (!saved) return
-    cell.classList.toggle("dash-code", !!saved.code)
+    cell.classList.toggle("plutodashboards-code", !!saved.code)
     place(cell, saved)
   })
   grid.batchUpdate(false)
 
   const save = (nodes) => editing() && nodes.forEach(({ el, x, y, w }) =>
-    setCellMetadataExperimental("dashboard", { x, y, w, code: el.classList.contains("dash-code") }, { cell_id: el.id }))
+    setCellMetadataExperimental("dashboard", { x, y, w, code: el.classList.contains("plutodashboards-code") }, { cell_id: el.id }))
   grid.on("change added", (_, nodes) => save(nodes))
-  grid.on("dragstart resizestart", () => body.add("dash-dragging"))
-  grid.on("dragstop resizestop", () => body.remove("dash-dragging"))
+  grid.on("dragstart resizestart", () => body.add("plutodashboards-dragging"))
+  grid.on("dragstop resizestop", () => body.remove("plutodashboards-dragging"))
   grid.on("removed", (_, nodes) => nodes.forEach(({ el }) => {
     deleteCellMetadataExperimental("dashboard", { cell_id: el.id })
     followHeight.unobserve(el)
@@ -88,21 +88,20 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
     element.onclick = onclick
     return element
   }
-  const iconButton = (className, title, onclick) => button(`dash-icon-button ${className}`, title, onclick)
+  const iconButton = (className, title, onclick) => button(`plutodashboards-icon-button ${className}`, title, onclick)
   const toolbar = (className, ...buttons) => {
-    const element = document.createElement("header")
-    element.className = `dash-toolbar ${className}`
+    const element = document.createElement("plutodashboards-toolbar")
+    element.className = className
     element.append(...buttons)
     return element
   }
 
-  const sidebar = document.createElement("aside")
-  sidebar.className = "dash-sidebar"
-  const previewScale = parseFloat(getComputedStyle(document.body).getPropertyValue("--dash-preview-scale"))
+  const sidebar = document.createElement("plutodashboards-sidebar")
+  const previewScale = parseFloat(getComputedStyle(document.body).getPropertyValue("--plutodashboards-preview-scale"))
   const previewGap = 12
   let sidebarScroll = 0
-  const clearPreviews = () => notebook.querySelectorAll(":scope > pluto-cell.dash-preview").forEach(cell => {
-    cell.classList.remove("dash-preview")
+  const clearPreviews = () => notebook.querySelectorAll(":scope > pluto-cell.plutodashboards-preview").forEach(cell => {
+    cell.classList.remove("plutodashboards-preview")
     cell.style.removeProperty("top")
     cell.style.removeProperty("clip-path")
   })
@@ -111,7 +110,7 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
     const viewTop = editToolbar.getBoundingClientRect().bottom
     const viewBottom = window.innerHeight
     const previews = cells().filter(cell => !cell.hasAttribute("gs-x"))
-    previews.forEach(cell => cell.classList.add("dash-preview"))
+    previews.forEach(cell => cell.classList.add("plutodashboards-preview"))
     const heights = previews.map(cell => cell.offsetHeight * previewScale)
     const total = heights.reduce((sum, height) => sum + height + previewGap, previewGap)
     sidebarScroll = Math.min(sidebarScroll, Math.max(0, total - (viewBottom - viewTop)))
@@ -131,8 +130,7 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
     event.preventDefault()
   }
 
-  const ghost = document.createElement("div")
-  ghost.className = "dash-ghost"
+  const ghost = document.createElement("plutodashboards-ghost")
   const dragPreview = (event) => {
     const cell = previewOf(event.target)
     if (!adding() || !cell) return
@@ -142,17 +140,17 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
     const follow = (move) => { ghost.style.left = `${move.clientX}px`; ghost.style.top = `${move.clientY}px` }
     follow(event)
     document.body.append(ghost)
-    cell.classList.add("dash-picked")
-    body.add("dash-dragging")
+    cell.classList.add("plutodashboards-picked")
+    body.add("plutodashboards-dragging")
     const drop = (up) => {
       window.removeEventListener("pointermove", follow)
       ghost.remove()
-      cell.classList.remove("dash-picked")
-      body.remove("dash-dragging")
+      cell.classList.remove("plutodashboards-picked")
+      body.remove("plutodashboards-dragging")
       if (up.clientX >= sidebar.getBoundingClientRect().left) return
       const { x, y } = grid.getCellFromPixel({ left: up.pageX, top: up.pageY }, true)
       clearGridState(cell)
-      cell.classList.remove("dash-preview")
+      cell.classList.remove("plutodashboards-preview")
       place(cell, { x, y, w: newTileWidth() })
       requestAnimationFrame(layoutSidebar)
     }
@@ -161,24 +159,23 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
   }
 
   let hoveredTile = null
-  const codeButton = iconButton("dash-code-button", "Show or hide code", () => {
-    hoveredTile.classList.toggle("dash-code")
-    codeButton.classList.toggle("dash-code-shown", hoveredTile.classList.contains("dash-code"))
+  const codeButton = iconButton("plutodashboards-code-button", "Show or hide code", () => {
+    hoveredTile.classList.toggle("plutodashboards-code")
+    codeButton.classList.toggle("plutodashboards-code-shown", hoveredTile.classList.contains("plutodashboards-code"))
     save([grid.engine.nodes.find(node => node.el === hoveredTile)])
   })
-  const removeButton = iconButton("dash-remove-button", "Remove from dashboard", () => {
+  const removeButton = iconButton("plutodashboards-remove-button", "Remove from dashboard", () => {
     grid.removeWidget(hoveredTile)
     showTileControls(null)
   })
-  const tileControls = document.createElement("div")
-  tileControls.className = "dash-tile-controls"
+  const tileControls = document.createElement("plutodashboards-tile-controls")
   tileControls.append(codeButton, removeButton)
   const showTileControls = (tile) => {
     hoveredTile = tile
     tileControls.hidden = !tile
     if (!tile) return
     const rect = tile.getBoundingClientRect()
-    codeButton.classList.toggle("dash-code-shown", tile.classList.contains("dash-code"))
+    codeButton.classList.toggle("plutodashboards-code-shown", tile.classList.contains("plutodashboards-code"))
     tileControls.style.left = `${rect.right + window.scrollX - 12}px`
     tileControls.style.top = `${rect.top + window.scrollY}px`
   }
@@ -187,7 +184,7 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
     showTileControls(editing() ? tileOf(event.target) : null)
   }
 
-  const loadingOverlay = currentScript.parentElement.querySelector(":scope > .dash-loading-overlay")
+  const loadingOverlay = currentScript.parentElement.querySelector(":scope > plutodashboards-loading-overlay")
   const busy = () => !!document.querySelector("pluto-cell.running, pluto-cell.queued")
   const hideLoadingOverlay = () => { loadingWatcher.disconnect(); loadingOverlay?.remove() }
   const loadingWatcher = new MutationObserver(() => busy() || hideLoadingOverlay())
@@ -200,22 +197,22 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
 
   const setMode = (mode) => {
     if (mode === "notebook") hideLoadingOverlay()
-    body.toggle("dash-notebook", mode === "notebook")
-    body.toggle("dash-edit", mode === "edit")
-    body.toggle("dash-adding", mode === "edit")
+    body.toggle("plutodashboards-notebook", mode === "notebook")
+    body.toggle("plutodashboards-edit", mode === "edit")
+    body.toggle("plutodashboards-adding", mode === "edit")
     grid.setStatic(mode !== "edit")
     showTileControls(null)
     requestAnimationFrame(layoutSidebar)
   }
-  const toggleAdding = () => { body.toggle("dash-adding"); requestAnimationFrame(layoutSidebar) }
+  const toggleAdding = () => { body.toggle("plutodashboards-adding"); requestAnimationFrame(layoutSidebar) }
 
-  const dashboardButton = button("toggle_export dash-dashboard-button", "Dashboard mode", () => setMode("view"))
-  const viewToolbar = toolbar("dash-view-toolbar",
-    iconButton("dash-notebook-button", "Notebook mode", () => setMode("notebook")),
-    iconButton("dash-edit-button", "Edit layout", () => setMode("edit")))
-  const editToolbar = toolbar("dash-edit-toolbar",
-    iconButton("dash-add-button", "Add cells", toggleAdding),
-    iconButton("dash-done-button", "Done editing", () => setMode("view")))
+  const dashboardButton = button("toggle_export plutodashboards-dashboard-button", "Dashboard mode", () => setMode("view"))
+  const viewToolbar = toolbar("plutodashboards-view-toolbar",
+    iconButton("plutodashboards-notebook-button", "Notebook mode", () => setMode("notebook")),
+    iconButton("plutodashboards-edit-button", "Edit layout", () => setMode("edit")))
+  const editToolbar = toolbar("plutodashboards-edit-toolbar",
+    iconButton("plutodashboards-add-button", "Add cells", toggleAdding),
+    iconButton("plutodashboards-done-button", "Done editing", () => setMode("view")))
 
   const ownElements = [sidebar, viewToolbar, editToolbar, tileControls]
   document.body.append(...ownElements)
@@ -245,7 +242,7 @@ function mount({ currentScript, invalidation, getCellMetadataExperimental, setCe
     })
     removeClasses(notebook, foreignClass)
     notebook.style.removeProperty("height")
-    removeClasses(document.body, name => name.startsWith("dash-"))
+    removeClasses(document.body, name => name.startsWith("plutodashboards-"))
   }
   notebook.dashboardTeardown = teardown
   invalidation.then(() => { if (notebook.dashboardTeardown === teardown) teardown() })

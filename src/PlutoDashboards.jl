@@ -22,7 +22,7 @@ Dashboard(; view = :notebook, loading_overlay = nothing, options...) =
 
 Base.show(io::IO, mime::MIME"text/html", dashboard::Dashboard) = show(io, mime, @htl("""
     $(HTML("<style>" * gridstack_css * dashboard_css * "</style>"))
-    $(isnothing(dashboard.loading_overlay) ? nothing : @htl("<div class='dash-loading-overlay' hidden>$(dashboard.loading_overlay)</div>"))
+    $(isnothing(dashboard.loading_overlay) ? nothing : @htl("<plutodashboards-loading-overlay hidden>$(dashboard.loading_overlay)</plutodashboards-loading-overlay>"))
     <script>
     $(JavaScript(gridstack_js))
     $(JavaScript(dashboard_js))

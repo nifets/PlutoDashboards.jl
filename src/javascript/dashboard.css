@@ -1,25 +1,25 @@
 :root {
-  --dash-bg-color: var(--main-bg-color);
-  --dash-edit-outline-color: var(--selected-cell-color);
-  --dash-ghost-bg-color: var(--selected-cell-bg-color);
-  --dash-sidebar-width: 340px;
-  --dash-sidebar-bg-color: var(--main-bg-color);
-  --dash-sidebar-border-color: var(--rule-color);
-  --dash-preview-scale: 0.5;
+  --plutodashboards-bg-color: var(--main-bg-color);
+  --plutodashboards-edit-outline-color: var(--selected-cell-color);
+  --plutodashboards-ghost-bg-color: var(--selected-cell-bg-color);
+  --plutodashboards-sidebar-width: 340px;
+  --plutodashboards-sidebar-bg-color: var(--main-bg-color);
+  --plutodashboards-sidebar-border-color: var(--rule-color);
+  --plutodashboards-preview-scale: 0.5;
 }
 
-body.dash-notebook pluto-notebook > pluto-cell {
+body.plutodashboards-notebook pluto-notebook > pluto-cell {
   position: relative !important; inset: auto !important; width: auto !important; height: auto !important;
 }
 
-nav#at_the_top button.dash-dashboard-button span {
+nav#at_the_top button.plutodashboards-dashboard-button span {
   background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/grid-outline.svg");
   background-size: 20px; background-position: center; background-repeat: no-repeat;
   filter: var(--image-filters);
 }
 
-body.dash-active:not(.dash-notebook) {
-  background: var(--dash-bg-color);
+body.plutodashboards-active:not(.plutodashboards-notebook) {
+  background: var(--plutodashboards-bg-color);
   & :is(header#pluto-nav, footer, #helpbox-wrapper, pluto-editor > main > preamble) { display: none !important; }
   & pluto-editor > main { max-width: none; margin: 0; padding: 1rem 1.5rem; }
   & pluto-notebook > pluto-cell:not([gs-x]) { display: none !important; }
@@ -28,13 +28,13 @@ body.dash-active:not(.dash-notebook) {
     width: calc(var(--gs-w) * var(--gs-column-width) - var(--gs-item-margin-left) - var(--gs-item-margin-right)) !important;
     height: auto !important;
     & > :is(pluto-shoulder, pluto-runarea, button.add_cell) { display: none !important; }
-    &:not(.dash-code) > pluto-input { display: none !important; }
-    &.dash-code > pluto-input { display: block !important; }
+    &:not(.plutodashboards-code) > :is(pluto-input, pluto-trafficlight) { display: none !important; }
+    &.plutodashboards-code > pluto-input { display: block !important; }
   }
 }
 
-body.dash-active.dash-edit:not(.dash-notebook) pluto-notebook > pluto-cell[gs-x] {
-  outline: 2px dashed var(--dash-edit-outline-color);
+body.plutodashboards-active.plutodashboards-edit:not(.plutodashboards-notebook) pluto-notebook > pluto-cell[gs-x] {
+  outline: 2px dashed var(--plutodashboards-edit-outline-color);
   outline-offset: 2px;
   cursor: move;
   & > .ui-resizable-e {
@@ -42,12 +42,12 @@ body.dash-active.dash-edit:not(.dash-notebook) pluto-notebook > pluto-cell[gs-x]
     &::after {
       content: ""; position: absolute; top: 50%; left: 50%; translate: -50% -50%;
       width: 4px; height: min(24px, 100%); border-radius: 2px;
-      background: var(--dash-edit-outline-color);
+      background: var(--plutodashboards-edit-outline-color);
     }
   }
 }
 
-.dash-icon-button {
+.plutodashboards-icon-button {
   border: none; background: none; cursor: pointer; padding: 4px;
   opacity: .3; transition: opacity .25s ease-in-out;
   &:hover { opacity: .8; }
@@ -57,66 +57,66 @@ body.dash-active.dash-edit:not(.dash-notebook) pluto-notebook > pluto-cell[gs-x]
     filter: var(--image-filters);
   }
 }
-.dash-notebook-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/code-slash-outline.svg"); }
-.dash-edit-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/create-outline.svg"); }
-.dash-add-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/add-outline.svg"); }
-.dash-done-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/checkmark-outline.svg"); }
-.dash-code-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/eye-off-outline.svg"); }
-.dash-code-button.dash-code-shown > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/eye-outline.svg"); }
-.dash-remove-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/close-outline.svg"); }
-body.dash-adding .dash-add-button { opacity: .8; }
+.plutodashboards-notebook-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/code-slash-outline.svg"); }
+.plutodashboards-edit-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/create-outline.svg"); }
+.plutodashboards-add-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/add-outline.svg"); }
+.plutodashboards-done-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/checkmark-outline.svg"); }
+.plutodashboards-code-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/eye-off-outline.svg"); }
+.plutodashboards-code-button.plutodashboards-code-shown > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/eye-outline.svg"); }
+.plutodashboards-remove-button > span { background-image: url("https://cdn.jsdelivr.net/gh/ionic-team/ionicons@5.5.1/src/svg/close-outline.svg"); }
+body.plutodashboards-adding .plutodashboards-add-button { opacity: .8; }
 
-.dash-toolbar {
-  position: fixed; top: 0; right: 0; z-index: 72;
+plutodashboards-toolbar {
+  position: fixed; top: 0; right: 0; z-index: 11001;
   display: flex; align-items: center; padding: .5rem;
 }
-.dash-view-toolbar { opacity: 0; transition: opacity .25s ease-in-out; }
-.dash-view-toolbar:is(:hover, :focus-within) { opacity: 1; }
-@media (hover: none) { .dash-view-toolbar { opacity: 1; } }
-body.dash-notebook .dash-toolbar, body.dash-edit .dash-view-toolbar, body:not(.dash-edit) .dash-edit-toolbar { display: none; }
+.plutodashboards-view-toolbar { opacity: 0; transition: opacity .25s ease-in-out; }
+.plutodashboards-view-toolbar:is(:hover, :focus-within) { opacity: 1; }
+@media (hover: none) { .plutodashboards-view-toolbar { opacity: 1; } }
+body.plutodashboards-notebook plutodashboards-toolbar, body.plutodashboards-edit .plutodashboards-view-toolbar, body:not(.plutodashboards-edit) .plutodashboards-edit-toolbar { display: none; }
 
-.dash-tile-controls {
+plutodashboards-tile-controls {
   position: absolute; z-index: 301; translate: -100% 0;
   display: flex; background: var(--main-bg-color); border-radius: 0 0 0 4px;
 }
-.dash-tile-controls[hidden], body.dash-dragging .dash-tile-controls { display: none; }
+plutodashboards-tile-controls[hidden], body.plutodashboards-dragging plutodashboards-tile-controls { display: none; }
 
-.dash-sidebar {
-  position: fixed; top: 0; right: 0; bottom: 0; width: var(--dash-sidebar-width); z-index: 70;
-  background: color-mix(in srgb, var(--dash-sidebar-bg-color) 75%, transparent);
+plutodashboards-sidebar {
+  position: fixed; top: 0; right: 0; bottom: 0; width: var(--plutodashboards-sidebar-width); z-index: 70;
+  background: color-mix(in srgb, var(--plutodashboards-sidebar-bg-color) 75%, transparent);
   backdrop-filter: blur(2px);
-  border-left: 1px solid var(--dash-sidebar-border-color);
+  border-left: 1px solid var(--plutodashboards-sidebar-border-color);
   transition: opacity .15s ease-in-out;
 }
-body:not(.dash-edit.dash-adding) .dash-sidebar, body.dash-notebook .dash-sidebar { display: none; }
-body.dash-dragging .dash-sidebar { opacity: .35; pointer-events: none; }
+body:not(.plutodashboards-edit.plutodashboards-adding) plutodashboards-sidebar, body.plutodashboards-notebook plutodashboards-sidebar { display: none; }
+body.plutodashboards-dragging plutodashboards-sidebar { opacity: .35; pointer-events: none; }
 
-body.dash-active.dash-edit pluto-notebook > pluto-cell.dash-preview:not([gs-x]) {
+body.plutodashboards-active.plutodashboards-edit pluto-notebook > pluto-cell.plutodashboards-preview:not([gs-x]) {
   display: block !important; height: auto !important;
   position: fixed; z-index: 71; margin: 0;
-  left: calc(100vw - var(--dash-sidebar-width) + 12px);
-  width: calc((var(--dash-sidebar-width) - 24px) / var(--dash-preview-scale));
+  left: calc(100vw - var(--plutodashboards-sidebar-width) + 12px);
+  width: calc((var(--plutodashboards-sidebar-width) - 24px) / var(--plutodashboards-preview-scale));
   max-height: 600px; overflow: hidden;
-  transform: scale(var(--dash-preview-scale)); transform-origin: top left;
+  transform: scale(var(--plutodashboards-preview-scale)); transform-origin: top left;
   background: var(--main-bg-color);
-  outline: 2px solid var(--dash-sidebar-border-color);
+  outline: 2px solid var(--plutodashboards-sidebar-border-color);
   cursor: grab;
   & > * { pointer-events: none; }
   & > :is(pluto-shoulder, pluto-trafficlight, pluto-runarea, button.add_cell) { display: none !important; }
 }
-body.dash-dragging pluto-notebook > pluto-cell.dash-preview { pointer-events: none; }
-pluto-notebook > pluto-cell.dash-picked { opacity: .4; }
+body.plutodashboards-dragging pluto-notebook > pluto-cell.plutodashboards-preview { pointer-events: none; }
+pluto-notebook > pluto-cell.plutodashboards-picked { opacity: .4; }
 
-.dash-ghost {
+plutodashboards-ghost {
   position: fixed; z-index: 100; pointer-events: none;
   translate: -50% -50%;
-  outline: 2px dashed var(--dash-edit-outline-color);
-  background: var(--dash-ghost-bg-color);
+  outline: 2px dashed var(--plutodashboards-edit-outline-color);
+  background: var(--plutodashboards-ghost-bg-color);
 }
 
-.dash-loading-overlay {
-  position: fixed; inset: 0; z-index: 100001;
+plutodashboards-loading-overlay {
+  position: fixed; inset: 0; z-index: 11000;
   display: grid; place-items: center;
   background: var(--main-bg-color);
 }
-.dash-loading-overlay[hidden] { display: none; }
+plutodashboards-loading-overlay[hidden] { display: none; }
